@@ -39,8 +39,8 @@ All columns of `bronze.articles_raw` except `_ingested_at`, `_source_file`.
 | Column | Type | Note |
 |---|---|---|
 | article_id | STRING | unique, leading zero kept |
-| product_code, product_type_no, graphic_appearance_no, colour_group_code, perceived_colour_value_id, perceived_colour_master_id, department_no, index_group_no, section_no, garment_group_no | INT | numeric codes |
-| prod_name, product_type_name, product_group_name, graphic_appearance_name, colour_group_name, perceived_colour_value_name, perceived_colour_master_name, department_name, index_code, index_name, index_group_name, section_name, garment_group_name | STRING | |
+| product_code, product_type_no, graphical_appearance_no, colour_group_code, perceived_colour_value_id, perceived_colour_master_id, department_no, index_group_no, section_no, garment_group_no | INT | numeric codes |
+| prod_name, product_type_name, product_group_name, graphical_appearance_name, colour_group_name, perceived_colour_value_name, perceived_colour_master_name, department_name, index_code, index_name, index_group_name, section_name, garment_group_name | STRING | |
 | detail_desc | STRING | null allowed |
 
 ### customers

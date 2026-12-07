@@ -44,7 +44,7 @@ def save(df, name):
 
 # COMMAND ----------
 
-INT_COLS = ["product_code", "product_type_no", "graphic_appearance_no", "colour_group_code",
+INT_COLS = ["product_code", "product_type_no", "graphical_appearance_no", "colour_group_code",
             "perceived_colour_value_id", "perceived_colour_master_id", "department_no",
             "index_group_no", "section_no", "garment_group_no"]
 
