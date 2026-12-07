@@ -49,8 +49,15 @@ INT_COLS = ["product_code", "product_type_no", "graphic_appearance_no", "colour_
             "index_group_no", "section_no", "garment_group_no"]
 
 articles = spark.table(f"{BRONZE}.articles_raw").drop(*TECH_COLS)
+print("articles_raw columns:", articles.columns)
+
+# cast only the numeric-code columns that exist in this copy of the data
+missing = [c for c in INT_COLS if c not in articles.columns]
+if missing:
+    print("not in articles_raw, skipped:", missing)
 for c in INT_COLS:
-    articles = articles.withColumn(c, F.expr(f"try_cast({c} AS INT)"))
+    if c in articles.columns:
+        articles = articles.withColumn(c, F.expr(f"try_cast({c} AS INT)"))
 
 save(articles, "articles")
 
@@ -170,6 +177,12 @@ ARTICLE_COLS = ["product_code", "prod_name", "product_type_name", "product_group
                 "colour_group_name", "department_name", "index_name", "index_group_name",
                 "section_name", "garment_group_name"]
 CUSTOMER_COLS = ["age", "age_group", "club_member_status", "fashion_news_frequency", "FN", "Active"]
+
+# keep only the columns that exist in silver.articles; product_group_name is required by 03_gold_customers
+silver_article_cols = spark.table(f"{SILVER}.articles").columns
+print("not in silver.articles, skipped:", [c for c in ARTICLE_COLS if c not in silver_article_cols])
+ARTICLE_COLS = [c for c in ARTICLE_COLS if c in silver_article_cols]
+assert "product_group_name" in ARTICLE_COLS, "silver.articles has no product_group_name"
 
 sales_enriched = (spark.table(f"{SILVER}.transactions")
     .join(F.broadcast(spark.table(f"{SILVER}.articles").select("article_id", *ARTICLE_COLS)),
