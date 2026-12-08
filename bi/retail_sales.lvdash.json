@@ -1,0 +1,493 @@
+{
+  "datasets": [
+    {
+      "name": "overview",
+      "displayName": "Overview",
+      "queryLines": [
+        "SELECT *, 100.0 * channel_2_revenue / NULLIF(revenue, 0) AS channel_2_share_pct FROM hm.gold.sales_overview"
+      ]
+    },
+    {
+      "name": "monthly_revenue",
+      "displayName": "Monthly Revenue",
+      "queryLines": [
+        "SELECT month_start, revenue FROM hm.gold.monthly_sales ORDER BY month_start"
+      ]
+    },
+    {
+      "name": "channels",
+      "displayName": "Channels",
+      "queryLines": [
+        "SELECT CAST(sales_channel_id AS STRING) AS channel, revenue FROM hm.gold.channel_performance"
+      ]
+    },
+    {
+      "name": "top_groups",
+      "displayName": "Top Groups",
+      "queryLines": [
+        "SELECT product_group_name, SUM(revenue) AS revenue FROM hm.gold.category_performance GROUP BY product_group_name ORDER BY revenue DESC, product_group_name LIMIT 5"
+      ]
+    },
+    {
+      "name": "top_articles",
+      "displayName": "Top Articles",
+      "queryLines": [
+        "SELECT article_id, revenue FROM hm.gold.product_performance ORDER BY revenue DESC, article_id LIMIT 10"
+      ]
+    },
+    {
+      "name": "mom_growth",
+      "displayName": "Mom Growth",
+      "queryLines": [
+        "SELECT month_start, mom_revenue_growth_pct FROM hm.gold.monthly_sales WHERE mom_revenue_growth_pct IS NOT NULL ORDER BY month_start"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "sales",
+      "displayName": "Sales and products",
+      "layout": [
+        {
+          "widget": {
+            "name": "header",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# H&M Retail Intelligence\n",
+                "Sales & product performance | historical data | scaled revenue, not currency. Partial boundary months are included in totals."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_revenue",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "overview",
+                  "fields": [
+                    {
+                      "name": "revenue",
+                      "expression": "MAX(`revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "revenue",
+                  "displayName": "Scaled revenue"
+                }
+              },
+              "frame": {
+                "title": "Scaled revenue",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_units_sold",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "overview",
+                  "fields": [
+                    {
+                      "name": "units_sold",
+                      "expression": "MAX(`units_sold`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "units_sold",
+                  "displayName": "Items sold"
+                }
+              },
+              "frame": {
+                "title": "Items sold",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_unique_customers",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "overview",
+                  "fields": [
+                    {
+                      "name": "unique_customers",
+                      "expression": "MAX(`unique_customers`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "unique_customers",
+                  "displayName": "Purchasing customers"
+                }
+              },
+              "frame": {
+                "title": "Purchasing customers",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_channel_2_share_pct",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "overview",
+                  "fields": [
+                    {
+                      "name": "channel_2_share_pct",
+                      "expression": "MAX(`channel_2_share_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "channel_2_share_pct",
+                  "displayName": "Channel 2 revenue share (%)"
+                }
+              },
+              "frame": {
+                "title": "Channel 2 revenue share (%)",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "monthly_revenue",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "monthly_revenue",
+                  "fields": [
+                    {
+                      "name": "month_start",
+                      "expression": "`month_start`"
+                    },
+                    {
+                      "name": "revenue",
+                      "expression": "`revenue`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "month_start",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "revenue",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "title": "Monthly scaled revenue",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 8,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "channels",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "channels",
+                  "fields": [
+                    {
+                      "name": "channel",
+                      "expression": "`channel`"
+                    },
+                    {
+                      "name": "revenue",
+                      "expression": "`revenue`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "channel",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "revenue",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "title": "Revenue by channel ID",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 5,
+            "width": 4,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "top_groups",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "top_groups",
+                  "fields": [
+                    {
+                      "name": "product_group_name",
+                      "expression": "`product_group_name`"
+                    },
+                    {
+                      "name": "revenue",
+                      "expression": "`revenue`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "product_group_name",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "revenue",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "title": "Top 5 product groups by revenue",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "top_articles",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "top_articles",
+                  "fields": [
+                    {
+                      "name": "article_id",
+                      "expression": "`article_id`"
+                    },
+                    {
+                      "name": "revenue",
+                      "expression": "`revenue`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "article_id",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "revenue",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "title": "Top 10 article IDs by revenue",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 10,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "mom_growth",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "mom_growth",
+                  "fields": [
+                    {
+                      "name": "month_start",
+                      "expression": "`month_start`"
+                    },
+                    {
+                      "name": "mom_revenue_growth_pct",
+                      "expression": "`mom_revenue_growth_pct`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "month_start",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "mom_revenue_growth_pct",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "title": "MoM revenue growth (%) \u2014 complete months only",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 16,
+            "width": 12,
+            "height": 5
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ]
+}

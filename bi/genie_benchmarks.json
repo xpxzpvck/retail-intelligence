@@ -1,0 +1,102 @@
+[
+  {
+    "id": "Q01",
+    "question": "What is the total scaled revenue?",
+    "sql": "SELECT revenue FROM hm.gold.sales_overview"
+  },
+  {
+    "id": "Q02",
+    "question": "How many items were sold in the dataset?",
+    "sql": "SELECT units_sold FROM hm.gold.sales_overview"
+  },
+  {
+    "id": "Q03",
+    "question": "How many distinct purchasing customers are there overall?",
+    "sql": "SELECT unique_customers FROM hm.gold.sales_overview"
+  },
+  {
+    "id": "Q04",
+    "question": "What is the average item price?",
+    "sql": "SELECT avg_item_price FROM hm.gold.sales_overview"
+  },
+  {
+    "id": "Q05",
+    "question": "What percentage of total revenue is from sales channel 2?",
+    "sql": "SELECT 100.0 * channel_2_revenue / NULLIF(revenue, 0) AS channel_2_share_pct FROM hm.gold.sales_overview"
+  },
+  {
+    "id": "Q06",
+    "question": "Show revenue by month.",
+    "sql": "SELECT month_start, revenue FROM hm.gold.monthly_sales ORDER BY month_start"
+  },
+  {
+    "id": "Q07",
+    "question": "Which complete month had the highest revenue?",
+    "sql": "SELECT month_start, revenue FROM hm.gold.monthly_sales WHERE is_full_month = 1 ORDER BY revenue DESC, month_start LIMIT 1"
+  },
+  {
+    "id": "Q08",
+    "question": "Show month-over-month revenue growth for comparable complete months.",
+    "sql": "SELECT month_start, mom_revenue_growth_pct FROM hm.gold.monthly_sales WHERE mom_revenue_growth_pct IS NOT NULL ORDER BY month_start"
+  },
+  {
+    "id": "Q09",
+    "question": "Show the five highest-revenue days.",
+    "sql": "SELECT t_dat, revenue FROM hm.gold.daily_sales ORDER BY revenue DESC, t_dat LIMIT 5"
+  },
+  {
+    "id": "Q10",
+    "question": "Compare total revenue and units sold by sales channel.",
+    "sql": "SELECT sales_channel_id, revenue, units_sold FROM hm.gold.channel_performance ORDER BY sales_channel_id"
+  },
+  {
+    "id": "Q11",
+    "question": "Show the ten highest-revenue articles.",
+    "sql": "SELECT article_id, prod_name, revenue FROM hm.gold.product_performance ORDER BY revenue DESC, article_id LIMIT 10"
+  },
+  {
+    "id": "Q12",
+    "question": "Show the ten highest-volume articles.",
+    "sql": "SELECT article_id, prod_name, units_sold FROM hm.gold.product_performance ORDER BY units_sold DESC, article_id LIMIT 10"
+  },
+  {
+    "id": "Q13",
+    "question": "Which five product groups generated the most revenue overall?",
+    "sql": "SELECT product_group_name, SUM(revenue) AS revenue FROM hm.gold.category_performance GROUP BY product_group_name ORDER BY revenue DESC, product_group_name LIMIT 5"
+  },
+  {
+    "id": "Q14",
+    "question": "Which five product groups generated the most revenue in August 2020?",
+    "sql": "SELECT product_group_name, revenue FROM hm.gold.category_performance WHERE month_start = '2020-08-01' ORDER BY revenue DESC, product_group_name LIMIT 5"
+  },
+  {
+    "id": "Q15",
+    "question": "Show monthly revenue for sales channel 2.",
+    "sql": "SELECT month_start, revenue FROM hm.gold.monthly_channel_sales WHERE sales_channel_id = 2 ORDER BY month_start"
+  },
+  {
+    "id": "Q16",
+    "question": "How many distinct customers purchased in each month?",
+    "sql": "SELECT month_start, unique_customers FROM hm.gold.monthly_sales ORDER BY month_start"
+  },
+  {
+    "id": "Q17",
+    "question": "What was the average item price by sales channel?",
+    "sql": "SELECT sales_channel_id, avg_item_price FROM hm.gold.channel_performance ORDER BY sales_channel_id"
+  },
+  {
+    "id": "Q18",
+    "question": "What is the total revenue for calendar year 2019?",
+    "sql": "SELECT SUM(revenue) AS revenue FROM hm.gold.monthly_sales WHERE month_start >= '2019-01-01' AND month_start < '2020-01-01'"
+  },
+  {
+    "id": "Q19",
+    "question": "What was the leading product group by unit share in August 2020?",
+    "sql": "SELECT product_group_name, monthly_unit_share_pct FROM hm.gold.product_seasonality WHERE month_start = '2020-08-01' ORDER BY monthly_unit_share_pct DESC, product_group_name LIMIT 1"
+  },
+  {
+    "id": "Q20",
+    "question": "Show channel 2 revenue share by month.",
+    "sql": "SELECT month_start, 100.0 * SUM(CASE WHEN sales_channel_id = 2 THEN revenue ELSE 0 END) / NULLIF(SUM(revenue), 0) AS channel_2_share_pct FROM hm.gold.monthly_channel_sales GROUP BY month_start ORDER BY month_start"
+  }
+]
