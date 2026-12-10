@@ -219,14 +219,20 @@ except Exception as e:
 # MAGIC ## 5. Experiment 6 — reusing an intermediate result
 # MAGIC Two different questions on the same filtered data (2020 sales): revenue by day and revenue by product group.
 # MAGIC - **recompute**: Spark reads and filters `sales_enriched` again for every question;
-# MAGIC - **cache()**: keep the filtered DataFrame in memory (not supported on every compute);
+# MAGIC - **cache()**: keep the filtered DataFrame in memory (filling the cache is printed, not stored);
 # MAGIC - **materialized table**: write the filtered data once as a Delta table and query that. The one-time write cost is
 # MAGIC   measured as its own row.
 
 # COMMAND ----------
 
-sales_2020 = (spark.table(f"{SILVER}.sales_enriched").filter(F.col("year") == 2020)
-              .select("t_dat", "product_group_name", "price"))
+spark.sql(f"DELETE FROM {RESULTS_TABLE} WHERE experiment = 'exp6_reuse'")  # the cell can be rerun on its own
+
+
+def sales_2020():
+    """A new DataFrame each call: once a cached DataFrame is unpersisted, Spark Connect refuses to use it or anything
+    derived from it again."""
+    return (spark.table(f"{SILVER}.sales_enriched").filter(F.col("year") == 2020)
+            .select("t_dat", "product_group_name", "price"))
 
 
 def two_questions(df):
@@ -236,18 +242,20 @@ def two_questions(df):
     return run
 
 
-measure("exp6_reuse", "recompute", "Q6_two_aggs", two_questions(sales_2020))
+measure("exp6_reuse", "recompute", "Q6_two_aggs", two_questions(sales_2020()))
 
 try:
-    cached = sales_2020.cache()
+    cached = sales_2020().cache()
+    t0 = time.perf_counter()
     cached.count()
+    print(f"cache filled in {time.perf_counter() - t0:.2f}s")
     measure("exp6_reuse", "cache()", "Q6_two_aggs", two_questions(cached))
     cached.unpersist()
 except Exception as e:
     print(f"cache() skipped, not supported on this compute: {str(e).splitlines()[0]}")
 
 measure("exp6_reuse", "materialized table", "write_once",
-        lambda: sales_2020.write.mode("overwrite").saveAsTable(REUSE_TABLE), runs=1)
+        lambda: sales_2020().write.mode("overwrite").saveAsTable(REUSE_TABLE), runs=1)
 measure("exp6_reuse", "materialized table", "Q6_two_aggs", two_questions(spark.table(REUSE_TABLE)))
 
 # COMMAND ----------
