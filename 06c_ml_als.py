@@ -124,9 +124,7 @@ SEED = 42
 
 def als_lists(model, users):
     """List DataFrame of ALS recommendations (k per customer) for `users` (customer_id, customer_idx)."""
-    recs = (model.recommendForUserSubset(users.select("customer_idx"), K)
-            .select("customer_idx", F.posexplode("recommendations").alias("pos", "rec"))
-            .select("customer_idx", (F.col("pos") + 1).alias("rank"), F.col("rec.article_idx").alias("article_idx")))
+    recs = recsys.als_recommend(spark, model, K, users).select("customer_idx", "rank", "article_idx")
     ranked = recs.join(users, "customer_idx").join(article_index, "article_idx")
     return recsys.ranked_to_lists(ranked)
 

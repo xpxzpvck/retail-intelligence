@@ -9,7 +9,8 @@
 # MAGIC Checks, in about a minute, that the compute can do everything the recommender needs:
 # MAGIC
 # MAGIC 1. Spark ML on serverless: `StringIndexer`, `ALS(implicitPrefs=True)`, `transform` with `coldStartStrategy='drop'`,
-# MAGIC    `recommendForUserSubset`, `userFactors` — on a hand-made DataFrame of 5 rows.
+# MAGIC    `userFactors`, and the top-k of `recsys.als_recommend` — on a hand-made DataFrame of 5 rows.
+# MAGIC    (`recommendForAllUsers` / `recommendForUserSubset` are not used: serverless Unity Catalog rejects them.)
 # MAGIC 2. `recsys.map_at_k` against the 3-customer example computed on paper (`docs/role_d.md`).
 # MAGIC 3. MLflow: experiment `/Shared/hm_recsys`, a run with a parameter and a metric, read back.
 # MAGIC
@@ -65,10 +66,10 @@ assert toy_model.userFactors.count() == 3 and toy_model.itemFactors.count() == 3
 scored = toy_model.transform(spark.createDataFrame([(0, 0), (99, 0)], "customer_idx INT, article_idx INT"))
 assert scored.count() == 1, "coldStartStrategy='drop' did not drop the unknown customer"
 
-recs = toy_model.recommendForUserSubset(toy_idx.select("customer_idx").distinct(), 2)
-assert recs.count() == 3
-display(recs)
-print("Spark ML: StringIndexer, ALS fit / transform / recommendForUserSubset work on this compute")
+recs = recsys.als_recommend(spark, toy_model, k=2)
+assert recs.count() == 3 * 2
+display(recs.orderBy("customer_idx", "rank"))
+print("Spark ML: StringIndexer, ALS fit / transform / userFactors and recsys.als_recommend work on this compute")
 
 # COMMAND ----------
 

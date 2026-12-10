@@ -139,6 +139,37 @@ def als_size_mb(n_customers, n_articles, rank):
     return (n_customers + n_articles) * rank * 4 / 1024 ** 2
 
 
+def als_recommend(spark, model, k=K, users=None):
+    """Ranked DataFrame `customer_idx`, `rank` (1 = best), `article_idx`, `score` (ALS): the top k articles of every
+    customer the model knows, or only of `users` (a DataFrame with `customer_idx`).
+
+    Replaces ALSModel.recommendForAllUsers / recommendForUserSubset: serverless Unity Catalog rejects them
+    (UC_COMMAND_NOT_SUPPORTED: Spark higher-order functions). The factors (< 80 MB) are scored on the driver with
+    numpy, the same code as the registered model (recsys_model.top_k)."""
+    import numpy as np
+    import pandas as pd
+    from recsys_model import top_k
+
+    user_factors = model.userFactors
+    if users is not None:
+        user_factors = user_factors.join(users.select(F.col("customer_idx").alias("id")).distinct(), "id")
+    schema = "customer_idx INT, rank INT, article_idx INT, score FLOAT"
+    u = user_factors.toPandas()
+    if u.empty:
+        return spark.createDataFrame([], schema)
+    i = model.itemFactors.toPandas()
+    user_ids, item_ids = u["id"].to_numpy(np.int32), i["id"].to_numpy(np.int32)
+    user_matrix = np.stack(u["features"].to_numpy()).astype(np.float32)
+    item_matrix = np.stack(i["features"].to_numpy()).astype(np.float32)
+
+    parts = [pd.DataFrame({"customer_idx": np.repeat(user_ids[start:start + len(top)], top.shape[1]),
+                           "rank": np.tile(np.arange(1, top.shape[1] + 1, dtype=np.int32), len(top)),
+                           "article_idx": item_ids[top].ravel(),
+                           "score": scores.ravel()})
+             for start, top, scores in top_k(user_matrix, item_matrix, k)]
+    return spark.createDataFrame(pd.concat(parts, ignore_index=True), schema)
+
+
 # ---------------------------------------------------------------- hm.ml.model_metrics
 
 def ensure_metrics_table(spark):

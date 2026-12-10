@@ -153,10 +153,7 @@ NAME_COLS = [c for c in ["prod_name", "product_type_name", "product_group_name",
                          "index_group_name"] if c in articles.columns]
 names = articles.select("article_id", *NAME_COLS)
 
-recs = (model.recommendForAllUsers(K)
-        .select("customer_idx", F.posexplode("recommendations").alias("pos", "rec"))
-        .select("customer_idx", (F.col("pos") + 1).alias("rank"),
-                F.col("rec.article_idx").alias("article_idx"), F.col("rec.rating").alias("score")))
+recs = recsys.als_recommend(spark, model, K)
 
 recommendations = (recs.join(customer_index, "customer_idx")
                    .join(article_index, "article_idx")

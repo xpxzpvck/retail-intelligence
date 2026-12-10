@@ -8,6 +8,17 @@ import numpy as np
 import pandas as pd
 
 
+def top_k(user_factors, item_factors, k, chunk=4096):
+    """Per chunk of users: (first row of the chunk, item positions of the k best x_u · y_i, their scores), best first."""
+    k = min(k, len(item_factors))
+    for start in range(0, len(user_factors), chunk):
+        scores = user_factors[start:start + chunk] @ item_factors.T
+        top = np.argpartition(-scores, k - 1, axis=1)[:, :k]
+        top_scores = np.take_along_axis(scores, top, axis=1)
+        order = np.argsort(-top_scores, axis=1, kind="stable")
+        yield start, np.take_along_axis(top, order, axis=1), np.take_along_axis(top_scores, order, axis=1)
+
+
 class ALSScorer:
     """Top-k articles by the ALS score x_u · y_i; customers without factors (cold start) get the popular items."""
 
@@ -27,15 +38,10 @@ class ALSScorer:
     def recommend(self, customer_ids, chunk=4096):
         customer_ids = [str(c) for c in customer_ids]
         known = list(dict.fromkeys(c for c in customer_ids if c in self.customer_pos))
-        k = min(self.k, len(self.article_ids))
+        rows = self.customer_factors[[self.customer_pos[c] for c in known]]
         found = {}
-        for start in range(0, len(known), chunk):
-            part = known[start:start + chunk]
-            scores = self.customer_factors[[self.customer_pos[c] for c in part]] @ self.article_factors.T
-            top = np.argpartition(-scores, k - 1, axis=1)[:, :k]
-            order = np.argsort(-np.take_along_axis(scores, top, axis=1), axis=1, kind="stable")
-            top = np.take_along_axis(top, order, axis=1)
-            found.update(zip(part, (self.article_ids[row].tolist() for row in top)))
+        for start, top, _ in top_k(rows, self.article_factors, self.k, chunk):
+            found.update(zip(known[start:start + len(top)], (self.article_ids[row].tolist() for row in top)))
         return [self._fill(found.get(c, [])) for c in customer_ids]
 
 
